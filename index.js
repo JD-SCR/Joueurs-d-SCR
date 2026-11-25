@@ -64,6 +64,15 @@ const statuses = [
     'Metro_parisien qui a un casque?! Event de 2026.',
     'MEOW.',
     'Ne dites pas SV-SG devant cedriclenavet..',
+    'Gabinou lapinou AZ-5 est le pseudonyme utilisé pour Gab_duf.',
+    'Lampadaire s\'est arraché 67 cheveux pour faire ce bot.',
+    'Ne laissez pas Plutus aux commandes d\'un réacteur nucléaire...',
+    'La légende raconte que marco a un sac de MOS?!',
+    'What? -Joe Biden.',
+    'A trainee driver is talking, listen and learn.',
+    'Toby is listening...',
+    'Dovedale > SCR',
+    'Si tu vois ça, bien joué, tu existes!'
 ];
 client.once('clientReady', () => {
     console.log(`connectage en tant que monsieur ${client.user.tag}`);
