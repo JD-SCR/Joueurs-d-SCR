@@ -4,7 +4,7 @@
   { "id": "paris-montparnasse", "difficulte": "ez", "nom": "Paris Montparnasse", "region": "Île-de-France", "note": "la tour moche", "image": "https://www.alpes-controles.fr/wp-content/uploads/2021/11/020-01113-copie.jpg" },
   { "id": "paris-saint-lazare", "difficulte": "ez", "nom": "Paris Saint-Lazare", "region": "Île-de-France", "note": "zanzibar", "image": "https://www.arte-charpentier.com/wp-content/uploads/2021/09/Paris-Meteor-Saint-Lazare-Boegly-Grazia-01.jpg" },
   { "id": "paris-austerlitz", "difficulte": "md", "nom": "Paris Austerlitz", "region": "Île-de-France", "note": "la guerre", "image": "https://www.pariszigzag.fr/wp-content/uploads/2023/07/gare-austerlitz-renovation-halle-verriere-chantier-wilmotte-paris-zigzag-2-1.jpg" },
-  { "id": "paris-gare-de-l-est", "difficulte": "md", "nom": "Paris Gare de l'Est", "region": "Île-de-France", "note": "EAST", "image": "https://www.arte-charpentier.com/wp-content/uploads/2021/09/Paris-Meteor-Saint-Lazare-Boegly-Grazia-01.jpg" },
+  { "id": "paris-gare-de-l-est", "difficulte": "md", "nom": "Paris Gare de l'Est", "region": "Île-de-France", "note": "EAST", "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzIYBBZxOM_R143MEgzUO0aO0fjwT1h3RIo4YazQEJxn5gBWQnGAB9OA6c&s=10" },
   { "id": "saint-nom-la-breteche", "difficulte": "ez", "nom": "Saint Nom la Bretèche", "region": "Île-de-France", "note": "rexxou", "image": "https://media.discordapp.net/attachments/1391377123696181378/1574851484221186198/image.png?ex=6b07263d&is=6b05d4bd&hm=5036cd458c9708ea741ef4781e93fa1622efb99253f6466ecb6e1d32c4c835cf&format=webp&quality=lossless&width=961&height=1280" },
   { "id": "versailles-chantiers", "difficulte": "md", "nom": "Versailles-Chantiers", "region": "Île-de-France", "note": "c'est pas GARE ici!", "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTvsbMPRCBbzf_bSVHCit5iFi6HNyXTXiGgFF846vbd9w&s=10" },
 
@@ -19,7 +19,7 @@
   { "id": "lyon-perrache", "difficulte": "ez", "nom": "Lyon Perrache", "region": "Auvergne-Rhône-Alpes", "note": "\"copy nothing\"" },
   { "id": "grenoble", "difficulte": "md", "nom": "Grenoble", "region": "Auvergne-Rhône-Alpes", "note": "l'une des villes les plus dangereuse de France" },
   { "id": "clermont-ferrand", "difficulte": "df", "nom": "Clermont-Ferrand", "region": "Auvergne-Rhône-Alpes", "note": "c'est clair" },
-  { "id": "chambery-challes-les-eaux", "difficulte": "df", "nom": "Chambéry – Challes-les-Eaux", "region": "Auvergne-Rhône-Alpes", "note": "ter 17532" },
+  { "id": "Valence Ville", "difficulte": "df", "nom": "Chambéry – Challes-les-Eaux", "region": "Auvergne-Rhône-Alpes", "note": "1500V & 25KV" },
   
   { "id": "marseille-saint-charles", "difficulte": "ez", "nom": "Marseille Saint-Charles", "region": "Provence-Alpes-Côte d'Azur" },
   { "id": "nice-ville", "difficulte": "ez", "nom": "Nice-Ville", "region": "Provence-Alpes-Côte d'Azur" },
@@ -56,10 +56,12 @@
   { "id": "le-havre", "difficulte": "md", "nom": "Le Havre", "region": "Normandie" },
   { "id": "cherbourg", "difficulte": "df", "nom": "Cherbourg", "region": "Normandie" },
 
-  { "id": "tours", "difficulte": "ez", "nom": "Tours", "region": "Centre-Val de Loire" },
-  { "id": "orleans", "difficulte": "ez", "nom": "Orléans", "region": "Centre-Val de Loire" },
+  { "id": "tours", "difficulte": "ez", "nom": "Tours", "region": "Centre-Val de Loire", "note": "gabinou lapinou az-5", "image": "https://images.lanouvellerepublique.fr/image/upload/5bcfc1fd060f8369348b4653" },
+  { "id": "orleans", "difficulte": "ez", "nom": "Orléans", "region": "Centre-Val de Loire", "note": "une belle arche", "image": "https://www.vivre-orleans.fr/wp-content/uploads/2019/12/gare-dOrle%CC%81ans.jpg" },
 
 
-  { "id": "dijon-ville", "difficulte": "md", "nom": "Dijon-Ville", "region": "Bourgogne-Franche-Comté" },
-  { "id": "belfort-montbeliard-tgv", "difficulte": "df", "nom": "Belfort – Montbéliard TGV", "region": "Bourgogne-Franche-Comté" }
+  { "id": "dijon-ville", "difficulte": "md", "nom": "Dijon-Ville", "note": "TSR",  "region": "Bourgogne-Franche-Comté", "image": "https://upload.wikimedia.org/wikipedia/commons/c/c2/Gare_de_Dijon-Ville2.jpg?utm_source=fr.wikipedia.org&utm_campaign=index&utm_content=original" },
+  { "id": "belfort-montbeliard-tgv", "difficulte": "df", "nom": "Belfort – Montbéliard TGV", "note": "beau et fort", "region": "Bourgogne-Franche-Comté", "image": "https://span.paris/wp-content/uploads/Belfort_4-1024x682.jpg" },
+
+  { "id": "dovedale-central", "difficulte": "df", "nom": "Dovedale Central", "region": "robolxe", "note": "easter egg!", "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTv2ES9iyET5HO_XJYvGEDu-L2Jyd4E9lwIzyDpauSRvg&s=10" }
 ]
