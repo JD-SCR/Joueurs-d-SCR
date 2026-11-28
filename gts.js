@@ -17,7 +17,6 @@ const {
   ThreadAutoArchiveDuration,
 } = require('discord.js');
 
-// ───────────────────────────── Configuration ─────────────────────────────
 const CONFIG = {
   CHANNEL_ID: '1036926819930214440', //  1036926819930214440 ATL - 1449463364106584354 BATLS
   COMMAND_ROLE_ID: '1574477430725542059', // 1574477430725542059 ATL - 1574463581225746713 BATLS
@@ -543,10 +542,7 @@ async function postDaily(date = parisNow().date) {
   let revealAt = parisTimeToDate(date, CONFIG.REVEAL_HOUR).getTime();
   if (revealAt <= Date.now() + 60 * 1000) revealAt = Date.now() + 60 * 60 * 1000;
 
-  const imageRef =
-    img.type === 'url'
-      ? { type: 'url', url: img.url }
-      : { type: 'file', name: `gare-${number}${path.extname(img.path).toLowerCase()}` };
+  const imageRef = { type: 'file', name: `${number}gts_image.jpeg` };
 
   const game = {
     number,
@@ -569,8 +565,8 @@ async function postDaily(date = parisNow().date) {
     revealed: false,
   };
 
-  const files =
-    img.type === 'file' ? [new AttachmentBuilder(img.path, { name: imageRef.name })] : [];
+  const imageSource = img.type === 'url' ? img.url : img.path;
+  const files = [new AttachmentBuilder(imageSource, { name: imageRef.name })];
 
   const message = await channel.send({
     components: buildMainComponents(game, { pingIds: pingUserIds.slice(0, CONFIG.MENTIONS_PER_MESSAGE) }),
