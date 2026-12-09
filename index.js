@@ -33,7 +33,17 @@ const commands = [
         .setDescription('[DEV] Terminer immédiatement la partie en cours'),
     new SlashCommandBuilder()
         .setName('data')
-        .setDescription('[DEV] Envoyer immédiatement les données publiques')
+        .setDescription('[DEV] Envoyer immédiatement les données publiques'),
+    new SlashCommandBuilder()
+        .setName('lampadaire')
+        .setDescription('[DEV] Juste ouais? Il est exceptionel cet article')
+        .addStringOption(option =>
+            option
+                .setName('texte')
+                .setDescription('92 centimes')
+                .setRequired(true)
+                .setMaxLength(2000)
+        )
 ].map(command => command.toJSON());
 
 
@@ -56,7 +66,7 @@ const rest = new REST({ version: '10' }).setToken(process.env.DISCORD_TOKEN);
 
 
 const statuses = [
-    'Atlante est le meilleur vidéaste des temps modernes',
+    'Atlante est le meilleur vidéaste des temps modernes.',
     'Bannez midnight!',
     'Avec du savon.',
     'Oui, peut être.',
@@ -74,6 +84,7 @@ const statuses = [
     'Dovedale > SCR',
     'Si tu vois ça, bien joué, tu existes!'
 ];
+
 client.once('clientReady', () => {
     console.log(`connectage en tant que monsieur ${client.user.tag}`);
 
