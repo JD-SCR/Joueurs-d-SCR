@@ -831,6 +831,21 @@ async function handleCommand(interaction) {
     });
   }
 
+  if (interaction.commandName === 'lampadaire') {
+    const text = interaction.options.getString('texte', true);
+    await interaction.deferReply({ flags: EPHEMERAL });
+    try {
+      await interaction.channel.send({
+        content: text,
+        flags: MessageFlags.SuppressNotifications,
+      });
+      return await interaction.editReply('> <a:yes:1574445794105495572> Message envoyé en @silent 🤫🤫🤫🤫🤫🤫🤫🤫🤫🤫🤫🤫🤫🤫.');
+    } catch (err) {
+      console.error('[GTS] Erreur lors de l’envoi du message silencieux :', err);
+      return await interaction.editReply(`> <:no:1574445798060597278> ${err.message}`);
+    }
+  }
+
   if (interaction.commandName === 'public') {
     await interaction.deferReply({ flags: EPHEMERAL });
     if (busy) {
