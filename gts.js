@@ -13,6 +13,7 @@ const {
   MessageFlags,
   SeparatorBuilder,
   SeparatorSpacingSize,
+  StringSelectMenuBuilder,
   TextDisplayBuilder,
   ThreadAutoArchiveDuration,
 } = require('discord.js');
@@ -26,7 +27,8 @@ const CONFIG = {
   GARES_RECIPIENT_ID: '843009938661048331',
   GARES_INTERVAL_MS: 23 * 60 * 60 * 1000,
   START_NUMBER: 1,
-  NB_CHOICES: 5,
+  BUTTON_CHOICES: 5,
+  SELECT_CHOICES: 10,
   TICK_MS: 30 * 1000,
   RETRY_MS: 5 * 60 * 1000,
   MENTIONS_PER_MESSAGE: 50,
@@ -92,6 +94,10 @@ function saveState() {
 }
 
 let state = loadState();
+
+function getChoiceCount() {
+  return state.choiceMode === 'select' ? CONFIG.SELECT_CHOICES : CONFIG.BUTTON_CHOICES;
+}
 
 function loadPingUsers() {
   let users;
@@ -177,6 +183,7 @@ function parisTimeToDate(dateStr, hour) {
 
 
 function ensureStats() {
+  if (!state.choiceMode) state.choiceMode = 'buttons';
   if (!state.stats || typeof state.stats !== 'object') state.stats = {};
   if (!Array.isArray(state.stats.games)) state.stats.games = [];
   if (!state.stats.players || typeof state.stats.players !== 'object') state.stats.players = {};
@@ -256,8 +263,9 @@ function resolveImage(gare) {
 
 function pickGame() {
   const gares = loadGares();
-  if (gares.length < CONFIG.NB_CHOICES) {
-    throw new Error(`gares.json doit contenir au moins ${CONFIG.NB_CHOICES} gares.`);
+  const choiceCount = getChoiceCount();
+  if (gares.length < choiceCount) {
+    throw new Error(`gares.json doit contenir au moins ${choiceCount} gares.`);
   }
 
   const jouables = gares.filter((g) => resolveImage(g));
@@ -272,7 +280,7 @@ function pickGame() {
   const answer = pool[Math.floor(Math.random() * pool.length)];
   const memeRegion = shuffle(gares.filter((g) => g.id !== answer.id && g.region === answer.region));
   const autres = shuffle(gares.filter((g) => g.id !== answer.id && g.region !== answer.region));
-  const leurres = [...memeRegion, ...autres].slice(0, CONFIG.NB_CHOICES - 1);
+  const leurres = [...memeRegion, ...autres].slice(0, choiceCount - 1);
 
   return { answer, choices: shuffle([answer, ...leurres]) };
 }
@@ -348,13 +356,24 @@ function buildChoicesComponents(game) {
   if (updated) saveState();
 
   const row = new ActionRowBuilder().addComponents(
-    game.choices.map((c, i) =>
-      new ButtonBuilder()
-        .setCustomId(`gts_pick:${game.number}:${i}`)
-        .setLabel(c.nom.slice(0, 80))
-        .setEmoji(c.emoji)
-        .setStyle(ButtonStyle.Secondary),
-    ),
+    state.choiceMode === 'select'
+      ? new StringSelectMenuBuilder()
+          .setCustomId(`gts_pick_select:${game.number}`)
+          .setPlaceholder('Choisis la gare')
+          .addOptions(
+            game.choices.map((c, i) => ({
+              label: c.nom.slice(0, 100),
+              value: String(i),
+              emoji: c.emoji,
+            })),
+          )
+      : game.choices.map((c, i) =>
+          new ButtonBuilder()
+            .setCustomId(`gts_pick:${game.number}:${i}`)
+            .setLabel(c.nom.slice(0, 80))
+            .setEmoji(c.emoji)
+            .setStyle(ButtonStyle.Secondary),
+        ),
   );
 
   return [
@@ -615,6 +634,22 @@ async function postDaily(date = parisNow().date) {
   return game;
 }
 
+function getCurrentImageUrl() {
+  const game = state.current;
+  if (!game) throw new Error('Il n’y a pas de partie en cours à actualiser.');
+
+  const station = loadGares().find((gare) => gare.id === game.station.id);
+  if (!station) throw new Error('La gare de la partie en cours est introuvable.');
+
+  const image = resolveImage(station);
+  if (!image) throw new Error('Aucune image disponible pour cette gare.');
+  if (image.type !== 'url') {
+    throw new Error('Cette gare utilise une image locale, aucun lien public n’est disponible.');
+  }
+
+  return image.url;
+}
+
 
 async function revealCurrent() {
   const game = state.current;
@@ -764,6 +799,7 @@ async function handleAnswer(interaction) {
 
 async function handlePick(interaction) {
   const [, num, idx] = interaction.customId.split(':');
+  const selectedIndex = interaction.isStringSelectMenu() ? interaction.values[0] : idx;
   const game = state.current;
 
   if (!isOpen(game) || Number(num) !== game.number) {
@@ -773,7 +809,7 @@ async function handlePick(interaction) {
     });
   }
 
-  const choice = game.choices[Number(idx)];
+  const choice = game.choices[Number(selectedIndex)];
   if (!choice) return;
 
 
@@ -795,6 +831,54 @@ async function handlePick(interaction) {
     ),
     flags: V2,
   });
+}
+
+function resizeCurrentChoices(mode) {
+  const game = state.current;
+  if (!game || game.revealed) throw new Error('Il n’y a pas de partie en cours à modifier.');
+
+  const count = mode === 'select' ? CONFIG.SELECT_CHOICES : CONFIG.BUTTON_CHOICES;
+  const answeredIds = new Set(Object.values(game.answers));
+  const gares = loadGares();
+  const answer = gares.find((gare) => gare.id === game.station.id);
+  if (!answer) throw new Error('La gare de la partie en cours est introuvable.');
+
+  if (
+    mode === 'buttons' &&
+    (answeredIds.size > count || (answeredIds.size === count && !answeredIds.has(answer.id)))
+  ) {
+    throw new Error('Impossible de revenir aux 5 boutons sans perdre une réponse enregistrée.');
+  }
+
+  const existingIds = new Set(game.choices.map((choice) => choice.id));
+  const available = shuffle(
+    gares.filter((gare) => gare.id !== answer.id && !existingIds.has(gare.id)),
+  );
+  const choices = [...game.choices];
+
+  if (mode === 'select') {
+    for (const gare of available) {
+      if (choices.length >= count) break;
+      choices.push({ id: gare.id, nom: gare.nom });
+    }
+  } else {
+    const keptAnswers = choices.filter((choice) => answeredIds.has(choice.id));
+    const remaining = shuffle(choices.filter((choice) => !answeredIds.has(choice.id)));
+    const selected = [...keptAnswers, ...remaining].slice(0, count);
+    if (!selected.some((choice) => choice.id === answer.id)) {
+      selected.pop();
+      selected.push(choices.find((choice) => choice.id === answer.id));
+    }
+    choices.splice(0, choices.length, ...shuffle(selected));
+  }
+
+  if (choices.length !== count) {
+    throw new Error(`Impossible de préparer ${count} choix pour cette partie.`);
+  }
+
+  game.choices = choices;
+  state.choiceMode = mode;
+  saveState();
 }
 
 async function handleCommand(interaction) {
@@ -886,6 +970,46 @@ async function handleCommand(interaction) {
     }
   }
 
+  if (interaction.commandName === 'refresh') {
+    await interaction.deferReply({ flags: EPHEMERAL });
+    if (busy) {
+      return interaction.editReply('> <:no:1574445798060597278> Une publication ou révélation est déjà en cours.');
+    }
+
+    busy = true;
+    try {
+      const imageUrl = getCurrentImageUrl();
+      return await interaction.editReply(
+        `> <a:yes:1574445794105495572> **Lien de l’image :**\n${imageUrl}`,
+      );
+    } catch (err) {
+      console.error('[GTS] Erreur de rechargement manuel de l’image :', err);
+      return await interaction.editReply(`> <:no:1574445798060597278> ${err.message}`);
+    } finally {
+      busy = false;
+    }
+  }
+
+  if (interaction.commandName === 'switch') {
+    await interaction.deferReply({ flags: EPHEMERAL });
+    if (busy) {
+      return interaction.editReply('> <:no:1574445798060597278> Une publication ou révélation est déjà en cours.');
+    }
+
+    try {
+      const mode = state.choiceMode === 'select' ? 'buttons' : 'select';
+      resizeCurrentChoices(mode);
+      return await interaction.editReply(
+        mode === 'select'
+          ? '> <a:yes:1574445794105495572> Les réponses utilisent maintenant une liste déroulante à 10 choix.'
+          : '> <a:yes:1574445794105495572> Les réponses utilisent maintenant 5 boutons.',
+      );
+    } catch (err) {
+      console.error('[GTS] Erreur de changement du mode de réponse :', err);
+      return await interaction.editReply(`> <:no:1574445798060597278> ${err.message}`);
+    }
+  }
+
 }
 
 let busy = false;
@@ -963,12 +1087,16 @@ module.exports = function initGts(c) {
   client.on('interactionCreate', async (interaction) => {
     try {
       if (interaction.isChatInputCommand()) return await handleCommand(interaction);
-      if (!interaction.isButton() || !interaction.customId.startsWith('gts_')) return;
+      if (
+        (!interaction.isButton() && !interaction.isStringSelectMenu()) ||
+        !interaction.customId.startsWith('gts_')
+      ) return;
 
       if (interaction.customId === 'gts_role') return await handleRole(interaction);
       if (interaction.customId === 'gts_stats') return await handleStats(interaction);
       if (interaction.customId === 'gts_answer') return await handleAnswer(interaction);
       if (interaction.customId.startsWith('gts_pick:')) return await handlePick(interaction);
+      if (interaction.customId.startsWith('gts_pick_select:')) return await handlePick(interaction);
     } catch (err) {
       console.error('[GTS] Erreur d\'interaction :', err);
       if (interaction.isAutocomplete()) {
