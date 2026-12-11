@@ -27,13 +27,19 @@ require('./gts')(client);
 const commands = [
     new SlashCommandBuilder()
         .setName('public')
-        .setDescription('[DEV] Publier immédiatement une partie Devine la station'),
+        .setDescription('[DEV] Le serrano est très salé Jonathan'),
     new SlashCommandBuilder()
         .setName('end')
-        .setDescription('[DEV] Terminer immédiatement la partie en cours'),
+        .setDescription('[DEV] Nous sommes en guerre'),
+    new SlashCommandBuilder()
+        .setName('refresh')
+        .setDescription('[DEV] Reload!!'),
+    new SlashCommandBuilder()
+        .setName('switch')
+        .setDescription('[DEV] Un aviateur qui me vooooole'),
     new SlashCommandBuilder()
         .setName('data')
-        .setDescription('[DEV] Envoyer immédiatement les données publiques'),
+        .setDescription('[DEV] Aka DeadsLights (commande hyper secrète)'),
     new SlashCommandBuilder()
         .setName('lampadaire')
         .setDescription('[DEV] Juste ouais? Il est exceptionel cet article')
