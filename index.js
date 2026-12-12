@@ -35,9 +35,6 @@ const commands = [
         .setName('refresh')
         .setDescription('[DEV] Reload!!'),
     new SlashCommandBuilder()
-        .setName('switch')
-        .setDescription('[DEV] Un aviateur qui me vooooole'),
-    new SlashCommandBuilder()
         .setName('data')
         .setDescription('[DEV] Aka DeadsLights (commande hyper secrète)'),
     new SlashCommandBuilder()
